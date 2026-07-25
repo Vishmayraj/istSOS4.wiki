@@ -6,11 +6,11 @@ I performed the following tasks during week 6:
 
 **Network-as-subcatalog architecture (completed)**
 
-- Completed the network-based architecture across the harvesting and caching layers. `harvester.py` now exposes two separate harvest queries — one for the with-network path and one for the without-network path — so deployments that don't use the `Network` entity aren't forced through unnecessary grouping logic.
+- Completed the network-based architecture across the harvesting and caching layers. `harvester.py` now exposes two separate harvest queries, one for the with-network path and one for the without-network path, so deployments that don't use the `Network` entity aren't forced through unnecessary grouping logic.
 - Implemented `build_stac_catalog_with_networks` along with its supporting helper functions, producing a STAC catalog structure where each network is exposed as its own subcatalog rather than everything being flattened into a single top-level catalog.
 - Added a dedicated per-network caching path in `cache.py` so network-scoped catalogs are written and invalidated independently of the base catalog.
 - Updated `scheduler.py` to call the new network-aware functions instead of the old flat harvest path.
-- Fixed a crash in `_item_nav_links` caused by hardcoded orphan-collection paths left over from before the network architecture existed — the function hadn't been updated to account for the new subcatalog structure and was producing broken navigation links for items outside any network.
+- Fixed a crash in `_item_nav_links` caused by hardcoded orphan-collection paths left over from before the network architecture existed, the function hadn't been updated to account for the new subcatalog structure and was producing broken navigation links for items outside any network.
 - With this, the network architecture itself is functionally complete. What remained was validating it end-to-end through the testing infrastructure.
 
 **Testing**
