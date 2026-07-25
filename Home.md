@@ -9,3 +9,7 @@ Welcome to the project wiki.
 - [Week 3 Report](Weeks-3-Report)
 - [Week 4 Report](Weeks-4-Report)
 - [Week 5 Report](Weeks-5-Report)
+- [Week 6 Report](Weeks-6-Report)
+- [Week 7 Report](Weeks-7-Report)
+- [Week 8 Report](Weeks-8-Report)
+- [Week 9 Report](Weeks-9-Report)
