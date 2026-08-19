@@ -2,8 +2,6 @@
 
 ---
 
-**Note**: Met with mentors on August 14 and walked through the completed authorization layer end to end. Was asked to put together a workshop page on the connector next, alongside general final cleanup.
-
 I performed the following tasks during week 11:
 
 **Config (`config.py`)**
@@ -41,9 +39,13 @@ I performed the following tasks during week 11:
 - Opened `feat(connector): shallow/deep tier authorization, STAC auth extension, closed-network gating`. Depends on #204 and #208.
 - Noted a known limitation: STAC Browser doesn't forward the auth token on asset downloads (plain or CSV). Confirmed via HAR capture and reproduced across three separate instances, so it's a STAC Browser-side issue, tracked upstream at radiantearth/stac-browser#356. Interactive login has only been checked against STAC Browser itself; other extension-aware clients should work off the `oauth2` scheme but haven't been separately tested.
 
+**Mentor sync**
+
+- Met with mentors on August 14 and walked through the completed authorization layer end to end. Was asked to put together a workshop page on the connector next, alongside general final cleanup.
+
 **Details can be found in:**
 
-- PR: [#210](https://github.com/istSOS/istSOS4/pull/210)
+- PR: #210
 - Auth work: `api/app/v1/connector/auth_gate.py`, `config.py`, `stac_transformer.py`, `tests/connector/test_auth_gate.py`, `test_auth.py`, `test_dcat_gate_parity.py`
 
 ---
