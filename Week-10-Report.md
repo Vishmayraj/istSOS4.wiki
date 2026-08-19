@@ -2,8 +2,6 @@
 
 ---
 
-**Note**: Met with mentors on August 7 and walked through the completed DCAT-AP 3.0 work end to end. Was handed the authorization layer as the focus for next week.
-
 I performed the following tasks during week 10:
 
 **API layer (`api.py`)**
@@ -24,6 +22,10 @@ I performed the following tasks during week 10:
 
 - Opened `feat(connector): DCAT-AP 3.0 transformer implementation - dataset/series building, license & language resolution, dual-format caching`, closing out the DCAT-AP mapping work that had been scoped as "next PR" back in #204. This wraps up everything from weeks 8 through the first half of this week. Depends on #195 and #204.
 - Validated against the `dummy_data` module's generated dataset under both `NETWORK=0` and `NETWORK=1`; RDFLib parse-back and `pyshacl` confirm zero dangling links and full DCAT-AP 3.0 conformance across all generated scopes.
+
+**Mentor sync**
+
+- Met with mentors on August 7 and walked through the completed DCAT-AP 3.0 work end to end.
 
 **Details can be found in:**
 
