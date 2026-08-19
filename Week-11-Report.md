@@ -45,7 +45,7 @@ I performed the following tasks during week 11:
 
 **Details can be found in:**
 
-- PR: #210
+- PR: [#210](https://github.com/istSOS/istSOS4/pull/210)
 - Auth work: `api/app/v1/connector/auth_gate.py`, `config.py`, `stac_transformer.py`, `tests/connector/test_auth_gate.py`, `test_auth.py`, `test_dcat_gate_parity.py`
 
 ---
