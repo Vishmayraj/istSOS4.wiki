@@ -19,23 +19,32 @@ I performed the following tasks during week 12:
   - `root_all` -- the same, but `hasPart`/`catalog` also lists the closed Networks. Served only to authenticated callers, via the auth check in `api.py`'s `dcat_root` / `dcat_root_ttl`.
 - Same fix applied consistently across both formats so STAC and DCAT behave identically under every auth flag combination, matching what `test_dcat_gate_parity.py` already asserts.
 
-**Validation against pystac and pyshacl**
+**Validation against PySTAC and PySHACL**
 
 - Wrote `validate_stac.py`, validating the generated STAC catalog with `pystac`, and `validate_dcat.py`, validating the generated DCAT-AP graphs with `pyshacl` against the official DCAT-AP 3.0 SHACL shapes (`turtle/dcat-ap-SHACL.ttl`).
 - Ran both against `turtle/root.ttl`, `orphan.ttl`, `subcatalog_1.ttl`, and `subcatalog_2.ttl`, generated under `N_THINGS=5600` and `N_OBSERVED_PROPERTIES=2`, close to the scale of the Fraunhofer FROST dataset (5,610 Things, 22,941 Datastreams) used for validation in earlier weeks.
 - Both catalogs validate clean with no errors (`result_stac.txt`, `result_dcat.txt`).
 
+**Connector cleanup and final validation**
+
+- Continued the final cleanup of the connector, including resolving inconsistencies in the Docker environment variables and making the connector root more readable.
+- Refined the connector root so it exposes the refresh interval, configured network IDs, and the current STAC/DCAT availability and harvest timestamps in a much cleaner form. The harvesting-related fields are omitted when both transformers are disabled.
+- Fixed the STAC `/collections` and `/collections/{collection-id}/items` endpoints for `NETWORK=1`, so the network-scoped API exposes the expected collection and ItemCollection structures.
+- During the final mentor review, clarified that network-enabled istSOS deployments cannot contain orphan Datastreams. Removed the previously implemented orphan Datastream handling from the DCAT representation rather than retaining a case that cannot occur under that deployment mode.
+- Separated the connector's performance logging into individual harvest, transformation, serialization, and Redis-writing stages. This also clarified that the large DCAT cache-writing time was primarily coming from RDF graph serialization to JSON-LD, rather than the Redis write itself.
+- Reworked the validation into a reproducible test suite under `tests/connector/validate`, so the generated outputs can be checked directly with:
+  
+  `pytest -v tests/connector/validate`
+  
+  The suite checks STAC conformance with `pystac` and DCAT-AP 3.0 conformance with `pyshacl` against the official shapes. The suite was run successfully for both network configurations.
+
 **Details can be found in:**
 
 - Workshop PR: istSOS/istsos4-workshop [#7](https://github.com/istSOS/istsos4-workshop/pull/7)
 - Auth fix: `api/app/v1/connector/auth_gate.py`, `api.py`, `dcat_transformer.py`
-- Validation scripts: `validate_stac.py`, `validate_dcat.py`, `turtle/`
-
----
-
-**What do I plan to do next week?**
-
-- Final sync with mentors is scheduled for tomorrow (August 21) to close out the project.
+- Validation scripts: `tests/connector/validate/`
+- Connector configuration and root: `api/app/v1/connector/`
+- STAC network endpoints: `api/app/v1/connector/api.py`
 
 ---
 
