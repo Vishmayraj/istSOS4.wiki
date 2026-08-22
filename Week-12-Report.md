@@ -45,9 +45,3 @@ I performed the following tasks during week 12:
 - Validation scripts: `tests/connector/validate/`
 - Connector configuration and root: `api/app/v1/connector/`
 - STAC network endpoints: `api/app/v1/connector/api.py`
-
----
-
-**Am I blocked on anything?**
-
-- No blockages.
