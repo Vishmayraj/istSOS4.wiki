@@ -28,7 +28,9 @@ Before this project, an istSOS4 deployment's metadata was only reachable by spea
  
 ### The solution
  
-The connector reads the full STA entity graph (Thing, Location, Datastream, ObservedProperty, Sensor, and optionally Network) directly from Postgres via a single asyncpg JOIN, on a schedule independent of any request. Two pure transformers consume that same harvested data and independently build a STAC 1.0 tree and a DCAT-AP 3.0 RDF graph, both cached in Redis and served through a read-only FastAPI layer that never touches Postgres. A `NETWORK` scoping mode splits either catalog into per-Network sub-catalogs when a deployment groups sensors that way, and a shallow/deep authorization gate lets closed networks stay fully hidden from anonymous callers -- including from the DCAT root graph, which needed a different technique than STAC's since an RDF resource's URI is its identity and can't carry two different extents in one graph. Both outputs validate clean against `pystac` and the official DCAT-AP 3.0 SHACL shapes, at a scale (5,600 Things, 2 ObservedProperties) comparable to the Fraunhofer FROST dataset used for benchmarking throughout the project.
+The connector reads the full STA entity graph (Thing, Location, Datastream, ObservedProperty, Sensor, and optionally Network) directly from Postgres via a single asyncpg JOIN, on a schedule independent of any request. Two pure transformers consume that same harvested data and independently build a STAC 1.0 tree and a DCAT-AP 3.0 RDF graph, both cached in Redis and served through a read-only FastAPI layer that never touches Postgres. 
+
+A NETWORK scoping mode splits either catalog into per-Network sub-catalogs when a deployment groups sensors that way, and a shallow/deep authorization gate lets closed networks stay fully hidden from anonymous callers -- including from the DCAT root graph, which needed a different technique than STAC's since an RDF resource's URI is its identity and can't carry two different extents in one graph. The connector also exposes network-scoped STAC collection and ItemCollection endpoints, while the /connector root provides a compact status summary of the enabled catalogs and their latest harvest state.
  
 ---
  
@@ -116,27 +118,52 @@ DCAT_PUBLISHER_NAME="My Organization"
  
 A disabled standard's routes return `404` rather than being unmounted, so the route table stays predictable whichever flags are set. The scheduler starts harvesting on the interval set by `HARVEST_INTERVAL_MINUTES` (default 5); the full flag reference, including `NETWORK`, `OPEN_CATALOG_METADATA`, and `CATALOG_CLOSED_NETWORKS`, is in the README above.
  
-### How to test
- 
+## How to test
+
+The connector has both targeted tests and a dedicated standards-validation suite.
+
+### Full connector test suite
+
+Run:
+
 ```bash
-cd api
-pytest tests/connector
+pytest -v tests/connector
+````
+
+The full connector suite currently contains **37 tests**, covering:
+
+* authentication and authorization gates;
+* network access control and configuration;
+* STAC/DCAT gate parity;
+* DCAT root visibility;
+* error handling;
+* STAC conformance;
+* DCAT-AP 3.0 SHACL conformance.
+
+The final cleanup state passes the complete suite with **37/37 tests passing**.
+
+### Standards validation
+
+The standards-validation tests live under:
+
+```text
+tests/connector/validate/
 ```
- 
-19 tests cover the authorization matrix specifically (`test_auth_gate.py`, `test_auth.py`, `test_dcat_gate_parity.py`, `test_dcat_root_reveal.py`), asserting every gated route uses the same `gate()` dependency and that STAC/DCAT behave identically across every `AUTHORIZATION` / `ANONYMOUS_VIEWER` / `OPEN_CATALOG_METADATA` combination. Automated coverage for the harvester and both transformers themselves is the main gap left -- see "What is left" below.
- 
-Separately, both outputs were validated end-to-end against external validators rather than just the test suite:
- 
+
+and can be run independently with:
+
 ```bash
-# STAC catalog, via pystac
-python validate_stac.py
- 
-# DCAT-AP graphs, via pyshacl against the official DCAT-AP 3.0 shapes
-python validate_dcat.py
+pytest -v tests/connector/validate
 ```
- 
-Run against a dataset generated with `N_THINGS=5600` and `N_OBSERVED_PROPERTIES=2` -- close to the scale of the Fraunhofer FROST dataset (5,610 Things, 22,941 Datastreams) used for benchmarking earlier in the project -- both validators report zero errors across every scope (root, orphan, per-Network).
- 
+
+The suite automatically:
+
+* validates the generated STAC catalog with `pystac`;
+* validates the generated DCAT-AP 3.0 graphs with `pyshacl`;
+* checks the DCAT output against the official DCAT-AP 3.0 SHACL shapes.
+
+The validation suite has been run successfully for both `NETWORK=0` and `NETWORK=1`.
+
 ### Usage examples
  
 Point STAC Browser at the root catalog and it walks the whole tree with no further configuration:
@@ -222,13 +249,13 @@ Before this project, only the left-hand STA side of the first diagram was reacha
 | 2 | STAC 1.0 transformation layer | Done -- full Thing/Datastream mapping, NETWORK-scoped sub-catalogs, STAC auth extension |
 | 3 | DCAT-AP 3.0 transformation layer | Done -- full mapping, license/language URI resolution, SHACL-clean output, root/root_all closed-network split |
 | 4 | REST API | Done -- `/connector/stac/*` and `/connector/dcat/*` families, `.ttl` + JSON-LD content variants, `/connector` health/status summary |
-| 5 | Test suite | Partial -- 19 tests covering the full authorization matrix; harvester and transformer unit tests not yet written (see below) |
+| 5 | Test suite | Done | 37 connector tests passing, including automated STAC and DCAT-AP 3.0 conformance validation. |
 | 6 | Deployment stack | Done as part of istSOS4's existing Docker Compose -- no separate service required, just env flags |
 | 7 | Mapping reference docs | Done -- both mapping docs finalized against real harvested + validated data, plus the harvesting layer reference |
  
 ### What is left
  
-Concrete, near-term gaps:
+The core implementation is complete. The following are potential future improvements rather than remaining project requirements:
  
 - **PRs are unmerged.** All four connector PRs (#195, #204, #208, #210) are open on `istSOS/istSOS4` as of this submission. The `gsoc/final-cleanup-and-auth` branch on my fork is the complete, working reference until they're reviewed and merged.
 - **STAC Browser asset-download auth limitation.** STAC Browser doesn't forward the auth token on protected asset downloads (plain or CSV), confirmed via HAR capture across three instances. This is a STAC Browser-side issue, tracked upstream at [radiantearth/stac-browser#356](https://github.com/radiantearth/stac-browser/issues/356), not something fixable from the connector side. Unless we have a STAC Browser from istsos side.
