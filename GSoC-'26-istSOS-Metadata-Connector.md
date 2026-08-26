@@ -13,7 +13,7 @@
 | Mentors | Massimiliano Cannata, Daniele Strigaro, Claudio Primerano |
 | Organization | [OSGeo](https://www.osgeo.org/) / [istSOS](https://istsos.org/) |
 | GSoC project page | [summerofcode.withgoogle.com/programs/2026/projects/UmLEBaWM](https://summerofcode.withgoogle.com/programs/2026/projects/UmLEBaWM) |
-| Coding period | May 25 - August 16, 2026 |
+| Coding period | May 25 - August 31, 2026 |
 | Project size | Large (350 hours) |
  
 ---
