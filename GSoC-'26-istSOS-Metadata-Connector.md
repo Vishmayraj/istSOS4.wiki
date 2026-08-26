@@ -30,7 +30,7 @@ Before this project, an istSOS4 deployment's metadata was only reachable by spea
  
 The connector reads the full STA entity graph (Thing, Location, Datastream, ObservedProperty, Sensor, and optionally Network) directly from Postgres via a single asyncpg JOIN, on a schedule independent of any request. Two pure transformers consume that same harvested data and independently build a STAC 1.0 tree and a DCAT-AP 3.0 RDF graph, both cached in Redis and served through a read-only FastAPI layer that never touches Postgres. 
 
-A NETWORK scoping mode splits either catalog into per-Network sub-catalogs when a deployment groups sensors that way, and a shallow/deep authorization gate lets closed networks stay fully hidden from anonymous callers -- including from the DCAT root graph, which needed a different technique than STAC's since an RDF resource's URI is its identity and can't carry two different extents in one graph. The connector also exposes network-scoped STAC collection and ItemCollection endpoints, while the /connector root provides a compact status summary of the enabled catalogs and their latest harvest state.
+A NETWORK scoping mode splits either catalog into per-Network sub-catalogs when a deployment groups sensors that way, and an authorization gate lets closed networks stay fully hidden from anonymous callers -- including from the DCAT root graph, which needed a different technique than STAC's since an RDF resource's URI is its identity and can't carry two different extents in one graph. The connector also exposes network-scoped STAC collection and ItemCollection endpoints, while the /connector root provides a compact status summary of the enabled catalogs and their latest harvest state.
  
 ---
  
@@ -49,7 +49,7 @@ A NETWORK scoping mode splits either catalog into per-Network sub-catalogs when 
 | [#195](https://github.com/istSOS/istSOS4/pull/195) | STAC 1.0 connector -- harvesting, transformation, scheduling, caching, API layer | -- | Harvesting layer, `stac_transformer.py`, Redis caching, the initial `/connector` FastAPI router |
 | [#204](https://github.com/istSOS/istSOS4/pull/204) | Network-as-subcatalog architecture, STAC compliance fixes, DCAT mapping migration | #195 | `NETWORK=1` scoping for STAC, dummy-data/testing-infra fixes, DCAT-AP mapping doc migrated into `docs/` |
 | [#208](https://github.com/istSOS/istSOS4/pull/208) | DCAT-AP 3.0 transformer -- dataset/series building, license & language resolution, dual-format caching | #195, #204 | `dcat_transformer.py`, master-switch env flags, Turtle + JSON-LD caching, SHACL-clean output |
-| [#210](https://github.com/istSOS/istSOS4/pull/210) | Shallow/deep tier authorization, STAC auth extension, closed-network gating | #204, #208 | `auth_gate.py`, `OPEN_CATALOG_METADATA` / `CATALOG_CLOSED_NETWORKS`, `stac-extensions/authentication` wiring, 19 auth tests |
+| [#210](https://github.com/istSOS/istSOS4/pull/210) | Gated tier authorization, STAC auth extension, closed-network gating | #204, #208 | `auth_gate.py`, `OPEN_CATALOG_METADATA` / `CATALOG_CLOSED_NETWORKS`, `stac-extensions/authentication` wiring, 19 auth tests |
  
 ### Pre-application contributions to istSOS4
  
@@ -116,7 +116,7 @@ DCAT_CATALOG_DESCRIPTION="Environmental sensor network for the Ticino basin"
 DCAT_PUBLISHER_NAME="My Organization"
 ```
  
-A disabled standard's routes return `404` rather than being unmounted, so the route table stays predictable whichever flags are set. The scheduler starts harvesting on the interval set by `HARVEST_INTERVAL_MINUTES` (default 5); the full flag reference, including `NETWORK`, `OPEN_CATALOG_METADATA`, and `CATALOG_CLOSED_NETWORKS`, is in the README above.
+A disabled standard's routes return `404` rather than being unmounted, so the route table stays predictable, whichever flags are set. The scheduler starts harvesting on the interval set by `HARVEST_INTERVAL_MINUTES` (default 15); the full flag reference, including `NETWORK`, `OPEN_CATALOG_METADATA`, and `CATALOG_CLOSED_NETWORKS`, is in the README above.
  
 ## How to test
 
